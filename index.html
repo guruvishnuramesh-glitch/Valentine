@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Be My Valentine? 💘</title>
+  <style>
+    :root{
+      --bg1:#ffdee9;
+      --bg2:#b5fffc;
+      --card:#ffffffcc;
+      --text:#1f1f1f;
+      --yes:#22c55e;
+      --no:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background: radial-gradient(circle at top, var(--bg1), var(--bg2));
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--text);
+      overflow:hidden;
+    }
+
+    .card{
+      width:min(700px, 92vw);
+      background:var(--card);
+      backdrop-filter: blur(8px);
+      border:1px solid #ffffff80;
+      border-radius:24px;
+      padding:28px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.15);
+      text-align:center;
+      position:relative;
+    }
+
+    h1{
+      margin:0 0 10px;
+      font-size: clamp(28px, 4vw, 44px);
+    }
+    p{
+      margin: 0 0 18px;
+      font-size: clamp(16px, 2.2vw, 20px);
+      opacity:.9;
+    }
+
+    .page{display:none}
+    .page.active{display:block}
+
+    .arena{
+      position:relative;
+      height: 300px;
+      margin-top: 18px;
+      border-radius:18px;
+      border: 2px dashed rgba(0,0,0,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.25));
+      overflow:hidden;
+    }
+
+    .btn{
+      border:none;
+      padding: 14px 22px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor:pointer;
+      box-shadow: 0 10px 20px rgba(0,0,0,.18);
+      transition: transform .12s ease, filter .12s ease, opacity .12s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      position:absolute;
+      will-change: transform, left, top;
+    }
+    .btn:active{transform: scale(.98)}
+    .btn:hover{filter: brightness(1.05)}
+
+    #yesBtn{
+      background: var(--yes);
+      color:white;
+      left: 50%;
+      top: 58%;
+      transform: translate(-50%, -50%);
+    }
+
+    #noBtn{
+      background: var(--no);
+      color:white;
+      left: 18%;
+      top: 30%;
+      transform-origin: center;
+    }
+
+    .tiny{
+      margin-top:14px;
+      font-size: 13px;
+      opacity:.7;
+    }
+
+    /* message trail */
+    #trailWrap{
+      margin-top: 12px;
+      min-height: 46px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .trailBubble{
+      display:inline-block;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.8);
+      border: 1px solid rgba(0,0,0,.12);
+      box-shadow: 0 8px 18px rgba(0,0,0,.08);
+      font-weight: 650;
+      font-size: 14px;
+      animation: pop .18s ease;
+    }
+    @keyframes pop{
+      from{ transform: scale(.92); opacity: .0; }
+      to{ transform: scale(1); opacity: 1; }
+    }
+
+    /* success page */
+    .gifWrap{
+      margin: 16px auto 6px;
+      width:min(420px, 90%);
+      border-radius: 18px;
+      overflow:hidden;
+      border: 1px solid rgba(0,0,0,.12);
+      box-shadow: 0 12px 30px rgba(0,0,0,.14);
+      background:white;
+    }
+    .gifWrap img{display:block;width:100%;height:auto}
+
+    .yay{
+      font-size: clamp(26px, 4vw, 40px);
+      margin: 12px 0 6px;
+    }
+
+    .sub{
+      font-size: 16px;
+      opacity:.85;
+      margin-bottom: 10px;
+    }
+
+    .pill{
+      display:inline-block;
+      margin-top:10px;
+      padding:10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.75);
+      border: 1px solid rgba(0,0,0,.1);
+      font-weight:700;
+    }
+
+    /* floating hearts canvas */
+    canvas#hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:999;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="hearts"></canvas>
+
+  <div class="card">
+    <!-- Page 1 -->
+    <section id="pageAsk" class="page active">
+      <h1>Hey beautiful 💖</h1>
+      <p>Will you be my Valentine?</p>
+
+      <div class="arena" id="arena">
+        <button id="yesBtn" class="btn" aria-label="Yes">YES 💘</button>
+        <button id="noBtn" class="btn" aria-label="No">NO 🙈</button>
+      </div>
+
+      <div id="trailWrap" aria-live="polite"></div>
+      <div class="tiny">Hint: “No” is shy… and tiny 😅</div>
+    </section>
+
+    <!-- Page 2 -->
+    <section id="pageYay" class="page">
+      <h1 class="yay">YAYYYYY!! 🎉💞</h1>
+      <p class="sub">Best decision ever. I love youuuuu 😘</p>
+
+      <div class="gifWrap">
+        <img id="yayGif" alt="Happy Valentine's Day GIF"
+             src="https://www.icegif.com/wp-content/uploads/valentines-day-icegif-9.gif">
+      </div>
+
+      <div class="pill">Happy Valentine’s Day 💌</div>
+    </section>
+  </div>
+
+  <script>
+    const arena = document.getElementById('arena');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn  = document.getElementById('noBtn');
+
+    const pageAsk = document.getElementById('pageAsk');
+    const pageYay = document.getElementById('pageYay');
+
+    const trailWrap = document.getElementById('trailWrap');
+
+    // ---------- Cute message trail ----------
+    const messages = [
+      "are you sure? 🥺",
+      "nooo don’t do that 😭",
+      "pleaseee? 💘",
+      "come onnn 😗",
+      "that button is NOT for you 😤",
+      "it’s giving… wrong choice 🙃",
+      "my heart can’t take it 😔",
+      "last chance… pretty please? 🫶"
+    ];
+    let msgIndex = 0;
+
+    function addTrailMessage() {
+      const bubble = document.createElement('span');
+      bubble.className = 'trailBubble';
+      bubble.textContent = messages[msgIndex % messages.length];
+      msgIndex++;
+
+      // Keep it clean: max 3 bubbles
+      trailWrap.appendChild(bubble);
+      while (trailWrap.children.length > 3) trailWrap.removeChild(trailWrap.firstChild);
+
+      // auto fade out after a bit
+      setTimeout(() => {
+        bubble.style.opacity = "0";
+        bubble.style.transform = "scale(.96)";
+        bubble.style.transition = "opacity .35s ease, transform .35s ease";
+        setTimeout(() => bubble.remove(), 400);
+      }, 1600);
+    }
+
+    // ---------- Make "No" REALLY hard + SHRINKS when close ----------
+    let noDisabled = false;
+    let noScale = 1.0;
+    const minScale = 0.45;
+
+    function rand(min, max){ return Math.random() * (max - min) + min; }
+
+    function setNoScale(s){
+      noScale = Math.max(minScale, Math.min(1, s));
+      // keep any translate from the button itself minimal: use scale only
+      noBtn.style.transform = `scale(${noScale})`;
+    }
+
+    function moveNoButtonAway(pointerX, pointerY){
+      if (noDisabled) return;
+
+      const aRect = arena.getBoundingClientRect();
+
+      const currentLeft = noBtn.offsetLeft;
+      const currentTop  = noBtn.offsetTop;
+
+      // pointer relative to arena
+      const px = pointerX - aRect.left;
+      const py = pointerY - aRect.top;
+
+      // button center within arena
+      const bW = noBtn.offsetWidth;
+      const bH = noBtn.offsetHeight;
+      const btnCenterX = currentLeft + bW / 2;
+      const btnCenterY = currentTop  + bH / 2;
+
+      let dx = btnCenterX - px;
+      let dy = btnCenterY - py;
+
+      const mag = Math.hypot(dx, dy) || 1;
+      dx /= mag; dy /= mag;
+
+      const jump = rand(95, 160);
+      let newLeft = currentLeft + dx * jump + rand(-25, 25);
+      let newTop  = currentTop  + dy * jump + rand(-25, 25);
+
+      const maxLeft = arena.clientWidth  - bW - 8;
+      const maxTop  = arena.clientHeight - bH - 8;
+      newLeft = Math.max(8, Math.min(maxLeft, newLeft));
+      newTop  = Math.max(8, Math.min(maxTop,  newTop));
+
+      noBtn.style.left = newLeft + "px";
+      noBtn.style.top  = newTop  + "px";
+    }
+
+    function proximityEffect(clientX, clientY){
+      if (noDisabled) return;
+
+      const b = noBtn.getBoundingClientRect();
+      const centerX = b.left + b.width/2;
+      const centerY = b.top  + b.height/2;
+      const dist = Math.hypot(clientX - centerX, clientY - centerY);
+
+      // When she gets close: shrink + run
+      if (dist < 150) {
+        setNoScale(noScale - 0.08); // shrink each time she gets close
+        addTrailMessage();
+        moveNoButtonAway(clientX, clientY);
+      }
+    }
+
+    // Desktop: as soon as mouse nears it
+    arena.addEventListener('mousemove', (e) => {
+      proximityEffect(e.clientX, e.clientY);
+    });
+
+    // Mobile: any touch in arena triggers the dodge/shrink if close enough
+    arena.addEventListener('touchstart', (e) => {
+      if (noDisabled) return;
+      const t = e.touches[0];
+      proximityEffect(t.clientX, t.clientY);
+    }, {passive:true});
+
+    // Extra: if she hovers directly over NO, it panics hard
+    noBtn.addEventListener('mouseenter', (e) => {
+      if (noDisabled) return;
+      setNoScale(noScale - 0.12);
+      addTrailMessage();
+      moveNoButtonAway(e.clientX, e.clientY);
+    });
+
+    // If she somehow clicks NO: disable it (unavailable)
+    noBtn.addEventListener('click', () => {
+      noDisabled = true;
+      noBtn.disabled = true;
+      noBtn.style.opacity = "0.55";
+      noBtn.style.cursor = "not-allowed";
+      noBtn.textContent = "NO 🚫";
+      noBtn.style.left = "10px";
+      noBtn.style.top  = "10px";
+      setNoScale(minScale);
+      trailWrap.innerHTML = "";
+      const locked = document.createElement('span');
+      locked.className = 'trailBubble';
+      locked.textContent = "No is unavailable 😌";
+      trailWrap.appendChild(locked);
+    });
+
+    // ---------- Romantic sound on YES (Web Audio, no file needed) ----------
+    function playRomanticSound(){
+      try{
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioContext();
+
+        const now = ctx.currentTime;
+
+        function tone(freq, start, dur, type="sine", gain=0.10){
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, start);
+          g.gain.setValueAtTime(0.0001, start);
+          g.gain.exponentialRampToValueAtTime(gain, start + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+          osc.connect(g);
+          g.connect(ctx.destination);
+
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
+        }
+
+        // Simple cute chordy arpeggio: C - E - G - high C + little shimmer
+        const notes = [261.63, 329.63, 392.00, 523.25];
+        notes.forEach((f, i) => tone(f, now + i*0.12, 0.35, "sine", 0.12));
+        tone(659.25, now + 0.52, 0.25, "triangle", 0.07);
+        tone(783.99, now + 0.64, 0.22, "triangle", 0.06);
+
+        setTimeout(() => ctx.close(), 1200);
+      } catch (e) {
+        // If audio is blocked, no big deal.
+      }
+    }
+
+    // ---------- Floating hearts instead of confetti ----------
+    const canvas = document.getElementById('hearts');
+    const ctx2 = canvas.getContext('2d');
+
+    function resizeCanvas(){
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    let hearts = [];
+    let heartsRunning = false;
+
+    function makeHearts(count=120){
+      const emojis = ["💖","💘","💕","💗","💝","❤️"];
+      hearts = Array.from({length: count}, () => ({
+        x: Math.random()*canvas.width,
+        y: canvas.height + 20 + Math.random()*canvas.height*0.2,
+        vy: 1.6 + Math.random()*2.8,
+        vx: -0.8 + Math.random()*1.6,
+        rot: Math.random()*Math.PI,
+        vr: -0.02 + Math.random()*0.04,
+        size: 18 + Math.random()*18,
+        emoji: emojis[Math.floor(Math.random()*emojis.length)],
+        wobble: Math.random()*1000
+      }));
+    }
+
+    function drawHearts(){
+      ctx2.clearRect(0,0,canvas.width,canvas.height);
+      for(const h of hearts){
+        ctx2.save();
+        ctx2.translate(h.x, h.y);
+        ctx2.rotate(h.rot);
+        ctx2.font = `${h.size}px serif`;
+        ctx2.fillText(h.emoji, 0, 0);
+        ctx2.restore();
+      }
+    }
+
+    function updateHearts(){
+      const t = Date.now()/600;
+      for(const h of hearts){
+        h.y -= h.vy;
+        h.x += h.vx + Math.sin(t + h.wobble)*0.6;
+        h.rot += h.vr;
+      }
+      hearts = hearts.filter(h => h.y > -60);
+    }
+
+    function heartLoop(){
+      if(!heartsRunning) return;
+      updateHearts();
+      drawHearts();
+      if(hearts.length){
+        requestAnimationFrame(heartLoop);
+      } else {
+        heartsRunning = false;
+        ctx2.clearRect(0,0,canvas.width,canvas.height);
+      }
+    }
+
+    function startHearts(durationMs=2200){
+      makeHearts(160);
+      heartsRunning = true;
+      heartLoop();
+      setTimeout(() => { hearts = hearts.slice(0, Math.floor(hearts.length*0.55)); }, Math.max(400, durationMs*0.65));
+      setTimeout(() => { hearts = []; }, durationMs);
+    }
+
+    // YES click => sound + hearts + next page
+    yesBtn.addEventListener('click', async () => {
+      playRomanticSound();
+      pageAsk.classList.remove('active');
+      pageYay.classList.add('active');
+      startHearts(2600);
+    });
+
+    // Start NO at normal size
+    setNoScale(1.0);
+  </script>
+</body>
+</html>
